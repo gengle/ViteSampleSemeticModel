@@ -1,0 +1,186 @@
+{
+  "tenant": "acme",
+  "tagPolicy": {
+    "required": [
+      "env",
+      "owner-team",
+      "data-class",
+      "cost-center"
+    ],
+    "allowed": {
+      "data-class": [
+        "public",
+        "internal",
+        "confidential",
+        "restricted"
+      ],
+      "env": [
+        "dev",
+        "staging",
+        "prod"
+      ]
+    }
+  },
+  "roles": [
+    {
+      "key": "viewer",
+      "displayName": "viewer",
+      "builtin": true,
+      "permissions": [
+        "entity:read",
+        "group:read",
+        "config:read"
+      ]
+    },
+    {
+      "key": "editor",
+      "displayName": "editor",
+      "builtin": true,
+      "permissions": [
+        "entity:read",
+        "group:read",
+        "config:read",
+        "entity:create",
+        "entity:update",
+        "config:draft"
+      ]
+    },
+    {
+      "key": "publisher",
+      "displayName": "publisher",
+      "builtin": true,
+      "permissions": [
+        "entity:read",
+        "group:read",
+        "config:read",
+        "entity:create",
+        "entity:update",
+        "config:draft",
+        "config:publish",
+        "entity:transition"
+      ]
+    },
+    {
+      "key": "owner",
+      "displayName": "owner",
+      "builtin": true,
+      "permissions": [
+        "entity:read",
+        "group:read",
+        "config:read",
+        "entity:create",
+        "entity:update",
+        "config:draft",
+        "config:publish",
+        "entity:transition",
+        "entity:delete",
+        "group:manage",
+        "rbac:bind"
+      ]
+    },
+    {
+      "key": "auditor",
+      "displayName": "auditor",
+      "builtin": true,
+      "permissions": [
+        "audit:read",
+        "entity:read"
+      ]
+    },
+    {
+      "key": "admin",
+      "displayName": "admin",
+      "builtin": true,
+      "permissions": [
+        "*"
+      ]
+    },
+    {
+      "key": "auditor-lite",
+      "displayName": "auditor-lite",
+      "permissions": [
+        "audit:read"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "key": "platform",
+      "displayName": "platform",
+      "type": "team",
+      "owner": "user:alice",
+      "members": [
+        "user:alice"
+      ],
+      "configSets": []
+    }
+  ],
+  "entities": [
+    {
+      "key": "user-service",
+      "displayName": "user-service",
+      "lifecycle": "draft",
+      "groups": [],
+      "configSets": [],
+      "dependsOn": [],
+      "tags": [
+        "env=prod",
+        "owner-team=platform",
+        "cost-center=billing",
+        "data-class=internal"
+      ],
+      "kind": "service",
+      "ownerGroup": "platform"
+    }
+  ],
+  "configSets": [
+    {
+      "key": "base-cfg",
+      "displayName": "base-cfg",
+      "state": "published",
+      "revision": 1,
+      "entries": {
+        "LOG_LEVEL": "info"
+      },
+      "schemaRef": "app-v1"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "b-1",
+      "principal": "group:platform",
+      "role": "owner",
+      "scope": "tenant",
+      "effect": "allow"
+    },
+    {
+      "id": "b-3",
+      "principal": "sa:ci",
+      "role": "editor",
+      "scope": "group:platform",
+      "effect": "allow",
+      "expiresAt": "2027-01-01T00:00:00Z"
+    },
+    {
+      "id": "b-4",
+      "principal": "user:bob",
+      "role": "viewer",
+      "scope": "tag:data-class=restricted",
+      "effect": "deny"
+    },
+    {
+      "id": "b-5",
+      "principal": "user:bob",
+      "role": "auditor",
+      "scope": "tenant",
+      "effect": "allow"
+    },
+    {
+      "id": "b-6",
+      "principal": "user:bob",
+      "role": "auditor",
+      "scope": "tag:data-class=restricted",
+      "effect": "deny"
+    }
+  ]
+}
